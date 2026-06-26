@@ -16,4 +16,24 @@ struct
     let val lon = toDeg (x / r)
         val lat = toDeg (2.0 * Math.atan (Math.exp (y / r)) - Math.pi / 2.0)
     in { lat = lat, lon = lon } end
+
+  fun equirectForward { lat, lon } =
+    let val x = r * toRad lon
+        val y = r * toRad lat
+    in (x, y) end
+
+  fun equirectInverse (x, y) =
+    let val lon = toDeg (x / r)
+        val lat = toDeg (y / r)
+    in { lat = lat, lon = lon } end
+
+  datatype projection = WebMercator | Equirectangular
+
+  fun forward WebMercator p = webMercatorForward p
+    | forward Equirectangular p = equirectForward p
+
+  fun inverse WebMercator xy = webMercatorInverse xy
+    | inverse Equirectangular xy = equirectInverse xy
+
+  val radius = r
 end

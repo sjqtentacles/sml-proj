@@ -72,6 +72,33 @@ make all-tests   # both
 make clean
 ```
 
+## Example
+
+`make example` builds and runs [`examples/demo.sml`](examples/demo.sml), which
+forward/inverse-projects a real-world coordinate (London) under both Web
+Mercator and equirectangular, shows Mercator's latitude-dependent y-scale
+against equirectangular's linear one, and exercises the runtime `forward`/
+`inverse` dispatch (output is byte-identical under MLton and Poly/ML):
+
+```
+Web Mercator (EPSG:3857), London (51.5074, -0.1278):
+  forward             = (~14226.631, 6711542.476)
+  inverse round-trip  = (lat 51.507400, lon ~0.127800)
+
+Equirectangular (Plate Carree), same point:
+  forward             = (~14226.631, 5733777.540)
+  inverse round-trip  = (lat 51.507400, lon ~0.127800)
+
+Equirectangular latitude is linear (unlike Mercator's):
+  y(1 deg) = 111319.491, y(2 deg) = 222638.982, ratio = 2.000000
+
+Runtime projection dispatch (datatype-selected):
+  forward WebMercator = (~14226.631, 6711542.476)
+  inverse Equirect    = (lat 51.507400, lon ~0.127800)
+
+WGS84 semi-major axis (radius) = 6378137.0 m
+```
+
 ## Project layout
 
 ```

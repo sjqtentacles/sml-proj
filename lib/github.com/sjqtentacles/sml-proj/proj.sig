@@ -4,7 +4,10 @@ signature PROJ =
 sig
   type point = { lat : real, lon : real }
 
-  (* ---- Web Mercator (EPSG:3857) ---- *)
+  (* ---- Web Mercator (EPSG:3857) ----
+     Forward clips latitudes beyond +/-maxLatitude (about 85.0511 degrees) to
+     y = +/-(pi * radius), the edge of the square map. NaN propagates. *)
+  val maxLatitude : real
   val webMercatorForward : point -> real * real
   val webMercatorInverse : real * real -> point
 

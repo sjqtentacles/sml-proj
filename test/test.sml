@@ -40,5 +40,26 @@ struct
 
     val () = section "radius"
     val () = checkRealTol 0.1 "WGS84 semi-major axis" (6378137.0, P.radius)
+
+    val () = section "Web Mercator at the equator, the clip edge and NaN"
+    fun yAt lat = #2 (P.webMercatorForward { lat = lat, lon = 0.0 })
+    val edge = Math.pi * P.radius
+    val nan = 0.0 / 0.0
+    val () = check "equator is exactly 0" (Real.== (yAt 0.0, 0.0))
+    val () = check "exactly odd in latitude"
+               (List.all (fn d => Real.== (yAt d, ~ (yAt (~d))))
+                         [0.001, 1.0, 10.0, 45.0, 51.5074, 80.0, 85.0, 89.0])
+    val () = checkRealTol 1E~3 "lat 10" (1118889.975, yAt 10.0)
+    val () = check "lat 90 is exactly pi R" (Real.== (yAt 90.0, edge))
+    val () = check "lat -90 is exactly -pi R" (Real.== (yAt ~90.0, ~edge))
+    val () = check "never outside the square"
+               (List.all (fn d => Real.abs (yAt d) <= edge)
+                         [85.05112877, 85.0511287798, 85.05112878, 85.05112879, ~85.05112878, ~85.06])
+    val () = checkRealTol 1E~9 "maxLatitude" (85.0511287798066, P.maxLatitude)
+    val () = checkRealTol 1E~9 "edge maps back to maxLatitude"
+               (P.maxLatitude, #lat (P.webMercatorInverse (0.0, edge)))
+    val () = check "NaN latitude gives NaN y" (Real.isNan (yAt nan))
+    val () = check "NaN latitude through dispatch"
+               (Real.isNan (#2 (P.forward P.WebMercator { lat = nan, lon = 0.0 })))
   in Harness.run () end
 end

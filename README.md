@@ -13,6 +13,7 @@ tile services — and **equirectangular / Plate Carrée**, behind a small
 type point = { lat : real, lon : real }   (* degrees; -90..90 lat, -180..180 lon *)
 
 (* Web Mercator (EPSG:3857) *)
+val maxLatitude : real   (* clip latitude, atan (sinh pi), degrees *)
 val webMercatorForward : point -> real * real
 val webMercatorInverse : real * real -> point
 
@@ -42,8 +43,8 @@ Proj.forward Proj.Equirectangular { lat = 10.0, lon = 20.0 }
 
 ## Known limitations
 
-- **Polar regions**: Web Mercator clamps `|lat|` to `85.051129°` (the standard
-  Web Mercator clip latitude); equirectangular has no such limit.
+- **Polar regions**: Web Mercator clamps `|lat|` to `Proj.maxLatitude`,
+  about `85.051129°` (the standard Web Mercator clip latitude); equirectangular has no such limit.
 - **WGS-84 sphere only**: no datum shifts, no ellipsoidal corrections; both
   projections use the spherical radius `Proj.radius`.
 - Only Web Mercator and equirectangular are provided; other EPSG projections
